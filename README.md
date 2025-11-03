@@ -230,5 +230,3 @@ Located in `.github/workflows/deploy.yaml`.
 * Expose metrics for Prometheus scraping (`/metrics` endpoint recommended).
 
 ---
-
-> 🐍 This README includes a `/health` endpoint stub as a common example for liveness/readiness probes and does not originate directly from the repository source code.
