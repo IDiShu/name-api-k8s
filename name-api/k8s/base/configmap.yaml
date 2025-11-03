@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: name-config
+data:
+  config.yaml: |
+    http:
+      listen: 0.0.0.0:8081
+
+    cors:
+      allowed_origins:
+        - "your_url_name"
+      credentials: true
+
+    logger:
+      level: debug
+
+    database:
+      driver: postgres
+      dsn: "host=postgres port=5432 user=secure_user password=o)L6AYf@<59z dbname=name_api sslmode=disable"
+
+    external:
+      auth_service:
+        url: "your_urlname"
+        api_key: "x*Qy38}D"
+        timeout: "60s"
+      google_calendar_api:
+        timeout: "60s"
+
+    api_keys:
+      - "your_api_keys"

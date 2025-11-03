@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: name-config
+data:
+  config.yaml: |
+    http:
+      listen: 0.0.0.0:8081
+
+    logger:
+      level: info  # отличаем prod от dev
