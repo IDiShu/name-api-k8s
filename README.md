@@ -37,7 +37,7 @@ Key objectives:
 name-api-k8s/
 ├── Dockerfile
 ├── docker-compose.yaml
-├── src/                 # Source code for the API
+├── src/
 │   └── main.go / app.js / main.py
 ├── k8s/
 │   ├── deployment.yaml
@@ -156,28 +156,41 @@ docker push your-dockerhub-user/name-api:latest
 
 ---
 
-## 🚀 CI/CD Workflow (GitHub Actions)
+## 🧠 Health Check Stub
 
-Typical workflow:
+The `/health` endpoint is **not taken from the repository** — it’s a **common DevOps convention** for liveness/readiness probes in Kubernetes.
+Here’s a minimal example implementation that you can include in your API:
 
-1. Detects push to `main` or `master` branch.
-2. Builds Docker image.
-3. Pushes to Docker Hub.
-4. Optionally applies Kubernetes manifests for deployment.
+### Example (Go)
 
-Located in `.github/workflows/deploy.yaml`.
+```go
+http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+    w.WriteHeader(http.StatusOK)
+    w.Write([]byte("OK"))
+})
 
----
+http.HandleFunc("/ready", func(w http.ResponseWriter, r *http.Request) {
+    // Example dependency check (like a database)
+    if dbConnected {
+        w.WriteHeader(http.StatusOK)
+        w.Write([]byte("READY"))
+    } else {
+        w.WriteHeader(http.StatusServiceUnavailable)
+    }
+})
+```
 
-## 🧠 Best Practices
+### Example (Node.js / Express)
 
-* Use **liveness** and **readiness probes** in your Deployment to ensure pod health.
-* Implement **structured logging** (JSON or key-value format) for better observability.
-* Expose metrics for Prometheus scraping (`/metrics` endpoint recommended).
+```js
+app.get('/health', (req, res) => res.status(200).send('OK'));
+app.get('/ready', (req, res) => {
+  const isReady = checkDatabaseConnection();
+  res.status(isReady ? 200 : 503).send(isReady ? 'READY' : 'NOT READY');
+});
+```
 
----
-
-## 🧩 Example Health Checks
+These endpoints help **Kubernetes probes** confirm container health:
 
 ```yaml
 livenessProbe:
@@ -196,3 +209,26 @@ readinessProbe:
 ```
 
 ---
+
+## 🚀 CI/CD Workflow (GitHub Actions)
+
+Typical workflow:
+
+1. Detects push to `main` or `master` branch.
+2. Builds Docker image.
+3. Pushes to Docker Hub.
+4. Optionally applies Kubernetes manifests for deployment.
+
+Located in `.github/workflows/deploy.yaml`.
+
+---
+
+## 🧩 Best Practices
+
+* Use **liveness** and **readiness probes** in your Deployment to ensure pod health.
+* Implement **structured logging** (JSON or key-value format) for better observability.
+* Expose metrics for Prometheus scraping (`/metrics` endpoint recommended).
+
+---
+
+> 🐍 This README includes a `/health` endpoint stub as a common example for liveness/readiness probes and does not originate directly from the repository source code.
